@@ -1,0 +1,7 @@
+/WPEWebKit/
+.qtcreator/
+build/
+build-*/
+__pycache__/
+*.py[cod]
+.DS_Store
