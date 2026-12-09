@@ -6,7 +6,12 @@ libavif/dav1d and video, Media Source, WebAudio, WebCodecs, MediaRecorder,
 MediaStream, and WebRTC via GStreamer. The target plugin set includes MP4,
 WebM, HLS/DASH, H.264/AAC, VP8/VP9, AV1, Opus, and Vorbis support.
 
-From the repository root, `./build-openwave browser-engine` builds the pinned
+The engine source is not kept in this repository. `ninja sync`
+downloads the official WPE WebKit 2.54.0 release into `WPEWebKit/`, checks it
+against its published SHA-256, and applies OpenWave's changes from
+`patches/webkit/` in the OpenWave OS tree.
+
+From the repository root, `ninja browser-engine` builds the pinned
 codec/media dependencies, rebuilds the engine, and installs into `rootfs`.
 Use `deps`, `media`, or `engine` to resume those stages individually.
 `OPENWAVE_BUILD_JOBS` controls parallelism (default 3). NASM and GLib generator
@@ -92,7 +97,7 @@ isolated QEMU image; it covers dragging, taps, nested scrolling, wheel input,
 modified and synthesized pointer drags, cancellation and actual touch events:
 
 ```bash
-./build-openwave test-browser-input out/OpenWave-input-test.img
+scripts/test-browser-input.sh out/OpenWave-input-test.img
 ```
 
 Show all tabs collapses the menu into its bottom-right opening corner, captures
@@ -234,7 +239,14 @@ This builds inside an [OpenWave OS](https://github.com/OpenWavePhone/openwave-os
 this repository is the `OceanLauncher/OceanBrowser` submodule. It uses the tree's SDK, build files and
 shared sources, so a clone of this repository on its own does not build.
 
+In the OpenWave OS tree, fetch every submodule and source at its pinned version,
+then build the system apps:
+
 ```sh
-git submodule update --init userspace/sdk userspace/daemons OceanLauncher
-./build-openwave userspace
+ninja sync
+ninja userspace
 ```
+
+`sync` needs Git, curl, tar, patch, Meson, Ninja and Python 3 on the build machine.
+`userspace` also needs a toolchain and target system root that are already
+built. Building those from a fresh clone does not work yet.

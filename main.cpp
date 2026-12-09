@@ -18,9 +18,9 @@
 #include "OceanCookieManager.h"
 #include "OceanDownloadManager.h"
 #include "WebApp/WebAppMode.h"
-#include "../../userspace/openrc/qa/BrowserActionsHarness.h"
-#include "../../userspace/openrc/qa/BrowserUiHarness.h"
-#include "../../userspace/openrc/qa/BrowserDownloadHarness.h"
+#include "../../userspace/qa/BrowserActionsHarness.h"
+#include "../../userspace/qa/BrowserUiHarness.h"
+#include "../../userspace/qa/BrowserDownloadHarness.h"
 #include <OpenWave/WallpaperClient.h>
 #include <OpenWave/ApplicationChannel.h>
 

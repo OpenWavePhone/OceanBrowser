@@ -63,7 +63,7 @@ with an atomic non-replacing rename. Failed creation removes its staging tree;
 Cancel does not call the installer. The existing appd UID, Bubblewrap, Landlock,
 SELinux, cgroup, and seccomp isolation applies when a shortcut launches.
 
-`./build-openwave userspace` builds/stages the Browser, appd method, D-Bus contract,
+`ninja userspace` builds/stages the Browser, appd method, D-Bus contract,
 public C++ client, and the default web app icon
 `/usr/share/pixmaps/openwave-webapp.svg`. appd copies
 `/System/Applications/com.openwave.ocean/bin/ocean` into each new bundle; the
