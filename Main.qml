@@ -68,7 +68,9 @@ WRApplicationWindow {
     readonly property real tabWidth: tabList.cellWidth - 34
     readonly property string startAddress: "about:overview"
     readonly property real tabHeight: tabWidth * webHost.height / webHost.width
+    Loader { id: coverLoader }
     Component.onCompleted: {
+        coverLoader.setSource("AppCover.qml", {"app": root, "store": BrowserData})
         const session = BrowserData.session()
         const saved = BrowserPreferences.rememberTabs && !BrowserPreferences.startPrivate ? (session.tabs || []) : []
         for (let tab of saved) appendTab(false, tab.url, tab.id, tab.title)

@@ -17,7 +17,7 @@ qt_add_qml_module(appOceanBrowser
     URI OceanBrowser
     VERSION 1.0
     IMPORT_PATH "${OpenWaveSDK_QML_IMPORT_PATH};${CMAKE_SYSROOT}/usr/lib64/qt6/qml"
-    QML_FILES Main.qml BrowserSettingsPage.qml BrowserGlyph.qml BrowserErrorPage.qml HistoryPage.qml BookmarksPage.qml DownloadsPage.qml AddressLoadingBorder.qml SearchCompatibility.js
+    QML_FILES Main.qml BrowserSettingsPage.qml BrowserGlyph.qml BrowserErrorPage.qml HistoryPage.qml BookmarksPage.qml DownloadsPage.qml AddressLoadingBorder.qml SearchCompatibility.js AppCover.qml
         WebApp/WebAppMain.qml
     RESOURCES
         assets/Icon.svg assets/globe.svg
