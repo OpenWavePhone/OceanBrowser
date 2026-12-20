@@ -18,9 +18,6 @@
 #include "OceanCookieManager.h"
 #include "OceanDownloadManager.h"
 #include "WebApp/WebAppMode.h"
-#include "../../userspace/qa/BrowserActionsHarness.h"
-#include "../../userspace/qa/BrowserUiHarness.h"
-#include "../../userspace/qa/BrowserDownloadHarness.h"
 #include <OpenWave/WallpaperClient.h>
 #include <OpenWave/ApplicationChannel.h>
 
@@ -56,10 +53,6 @@ int main(int argc, char *argv[])
     auto *previews = new BrowserPreviews;
     BrowserData browserData(previews);
     BrowserPreferences preferences(browserData.dataPath(), browserData.userPath());
-    if (!browserActionsQaUrl().isEmpty()) {
-        preferences.setRememberTabs(false);
-        preferences.setStartPrivate(false);
-    }
     OceanHistoryManager history(browserData.dataPath());
     OceanBookmarkManager bookmarks(browserData.dataPath());
     BrowserEngine webEngine;
@@ -94,8 +87,5 @@ int main(int argc, char *argv[])
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
                      &app, [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
     engine.loadFromModule("OceanBrowser", "Main");
-    installBrowserActionsHarness(&app, &engine, &webApps, &downloads, &preferences);
-    installBrowserUiHarness(&app, &engine);
-    installBrowserDownloadHarness(&app, &engine, &downloads, &preferences);
     return app.exec();
 }
