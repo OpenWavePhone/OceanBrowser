@@ -46,7 +46,7 @@ BrowserData::BrowserData(BrowserPreviews *previews, QString usersPath, QString u
     if (applicationId.isEmpty()) applicationId = openwaveApplicationId();
     m_path = openwaveApplicationDataPath(applicationId, usersPath, userName);
     m_userPath = openwaveUserDataPath(usersPath, userName);
-    if (m_path.isEmpty()) qFatal("Invalid browser application data identity");
+    if (m_path.isEmpty()) qFatal("No data folder for this browser application ID");
     QString ancestor = QDir::cleanPath(m_path);
     while (ancestor != QStringLiteral("/")) {
         if (QFileInfo(ancestor).isSymbolicLink()) qFatal("Browser profile path is a symbolic link");

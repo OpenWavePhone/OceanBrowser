@@ -78,7 +78,7 @@ operator creates a shortcut through the real Browser UI. It checks authenticated
 installation, chosen name and URL, registry updates, actual WPE rendering,
 Browser storage separation, persistent cookies/local storage, SELinux domain,
 and recovery after appd restarts. It shuts down the test VM after reporting.
-Use it only in a disposable test image with the normal OpenWave init as PID 1.
+Use it only in a test image you can throw away, with the normal OpenWave init as PID 1.
 
 To test media output, generate a three-second Opus fixture on the development host:
 
@@ -86,7 +86,7 @@ To test media output, generate a three-second Opus fixture on the development ho
 gst-launch-1.0 -q audiotestsrc num-buffers=150 samplesperbuffer=960 freq=880 volume=0.2 ! 'audio/x-raw,rate=48000,channels=1' ! opusenc ! webmmux ! filesink location=tone.webm
 ```
 
-Copy the fixture and runtime test into a disposable image. Run the test with
+Copy the tone file and the runtime test into a test image. Run the test with
 `--audio --audio-fixture /path/to/tone.webm`. After `WEBAPP_QA_APPEARANCE_READY`,
 press **Play media** and **Play stream**, allowing each tone to finish. These test
 PCM HTML media and compressed Opus through MediaSource respectively. Capture
