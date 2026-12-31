@@ -7,7 +7,7 @@ Rectangle {
     property string fontFamily: ""
     property color errorColor: "#ff0000"
     property color messageColor: "white"
-    readonly property real uiScale: Math.max(0.01, Math.min(width / 718, height / 1114))
+    readonly property real uiScale: Math.max(0.01, Math.min(Math.min(width, height) / 718, Math.max(width, height) / 1114))
     color: "#202226"
 
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: wheel => wheel.accepted = true }

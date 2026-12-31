@@ -48,7 +48,10 @@ WRApplicationWindow {
         && !downloadsPopupOpen && !menuOpen
     property string contextImage: ""
     property string contextLink: ""
-    readonly property real contentScale: Math.min(1, width / 686, height / 1220)
+    // As wide as the upright screen, whichever way the phone is held and even while the keyboard takes room from the height.
+    readonly property real shortSide: width > height
+        ? width * Math.min(Screen.width, Screen.height) / Math.max(1, Screen.width, Screen.height) : width
+    readonly property real contentScale: Math.min(1, shortSide / 686)
     property var tabs: []
     property int activeTab: -1
     property real overviewProgress: 0
