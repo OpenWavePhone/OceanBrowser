@@ -6,7 +6,7 @@ libavif/dav1d and video, Media Source, WebAudio, WebCodecs, MediaRecorder,
 MediaStream, and WebRTC via GStreamer. The target plugin set includes MP4,
 WebM, HLS/DASH, H.264/AAC, VP8/VP9, AV1, Opus, and Vorbis support.
 
-The engine source is not kept in this repository. `scripts/sync-sources.py`
+The engine source is not kept in this repository. `scripts/openwave-tool sync-sources`
 downloads the official WPE WebKit 2.54.0 release into `WPEWebKit/`, checks it
 against its published SHA-256, and applies OpenWave's changes from
 `patches/webkit/` in the OpenWave OS tree.
@@ -33,10 +33,11 @@ WebKit media buffering uses the profile's `cache/HTTP` directory rather than
 assuming `/var/tmp` exists. The SCTP transport reads `max-channels` into a
 `guint`, matching its GObject property type and avoiding a stack overwrite.
 
-`tests/engine_fixture.py` serves local image and media fixtures for native QEMU
+`tests/engine-fixture.sh` serves local image and media fixtures for native QEMU
 testing, including AVIF behind JPEG/PNG extensions, MP4 playback, WebM Media
-Source playback, and a loopback WebRTC data channel. The host fixture generator
-requires Pillow and GStreamer tools (including the Matroska plugin). Build the cross-compiled
+Source playback, and a loopback WebRTC data channel. On the host it
+needs a C compiler, curl, GLib's development files and GStreamer's tools with the
+Matroska plugin. Build the cross-compiled
 `browser-engine-probe` target in the test CMake project, then run it inside the
 QA VM with `http://10.0.2.2:8899/index.html 500`. The optional second argument
 sets the CSS viewport width. Probe sessions are ephemeral and results appear
@@ -202,7 +203,7 @@ browser-download-tests when the test CMake project is cross-compiled. They
 cover filename sanitation, schema migration, interrupted records, persistence,
 missing files, removal without payload deletion, private storage permissions,
 connection cleanup, and cookie-store migration and unsafe-path rejection.
-The host fixture tests/download_cookie_fixture.py provides authenticated,
+The host fixture `tests/fixture-server.c`, started with `downloads`, provides authenticated,
 unknown-size, slow, interrupted, and ordinary downloads for QEMU, plus cookie
 path/domain/expiry/HttpOnly/Secure probes. Observations contain cookie names
 only, never cookie values. Test restarts and private-session isolation with

@@ -92,7 +92,7 @@ press **Play media** and **Play stream**, allowing each tone to finish. These te
 PCM HTML media and compressed Opus through MediaSource respectively. Capture
 output using QEMU `-audiodev wav,id=qa-audio,path=playback.wav` and
 `-device virtio-sound-pci,audiodev=qa-audio`, then run
-`python3 OceanLauncher/OceanBrowser/WebApp/tests/check_audio.py playback.wav` after shutdown.
+`cc -o check-audio OceanLauncher/OceanBrowser/WebApp/tests/check-audio.c -lm && ./check-audio playback.wav` after shutdown.
 The check requires both frequencies in the output; JavaScript completion alone
 is insufficient. The runtime test also checks that the sandbox has no `/dev/snd`.
 
