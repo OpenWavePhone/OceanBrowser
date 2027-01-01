@@ -421,11 +421,10 @@ WRApplicationWindow {
         findInput.focus = false
         WebEngine.clearFind(webView)
     }
-    NumberAnimation {
+    WRMove {
         id: unfoldTabs
         target: root; property: "overviewProgress"
-        duration: root.reducedMotion ? 0 : 330
-        easing.type: Easing.InOutCubic
+        slow: true; reduceMotion: root.reducedMotion
         onFinished: {
             root.overviewOpen = to === 1
             root.returningFromTabs = false
@@ -547,7 +546,7 @@ WRApplicationWindow {
             anchors.fill: parent
             color: root.privateView ? "#d4465566" : "#b3454e53"
             visible: wallpaper.status === Image.Ready
-            Behavior on color { ColorAnimation { duration: root.reducedMotion ? 0 : 260 } }
+            Behavior on color { WRColorFade { reduceMotion: root.reducedMotion } }
         }
         Rectangle { anchors.fill: parent; color: "black"; opacity: 0.22; visible: wallpaper.status === Image.Ready }
 
@@ -556,7 +555,7 @@ WRApplicationWindow {
             x: 30; y: 92; width: screen.width - 50; height: screen.height - 131
             radius: 32
             color: root.overviewOpen || root.overviewProgress > 0 ? "#2e3036" : root.activePrivate ? "black" : "#202226"
-            Behavior on color { ColorAnimation { duration: root.reducedMotion ? 0 : 260 } }
+            Behavior on color { WRColorFade { reduceMotion: root.reducedMotion } }
             clip: true
             enabled: !root.settingsOpen
             layer.enabled: true
@@ -658,13 +657,13 @@ WRApplicationWindow {
                                 text: headerTab.modelData.label
                                 color: headerTab.active ? "#0aa7f0" : "white"
                                 font.family: Fonts.family; font.weight: Font.ExtraLight; font.pixelSize: 46
-                                Behavior on color { ColorAnimation { duration: root.reducedMotion ? 0 : 160 } }
+                                Behavior on color { WRColorFade { reduceMotion: root.reducedMotion } }
                             }
                             Rectangle {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 anchors.bottom: parent.bottom; anchors.bottomMargin: 4
                                 width: headerTab.active ? parent.width : 0; height: 3; color: "#0aa7f0"
-                                Behavior on width { NumberAnimation { duration: root.reducedMotion ? 0 : 200; easing.type: Easing.OutCubic } }
+                                Behavior on width { WRMove { reduceMotion: root.reducedMotion } }
                             }
                             TapHandler {
                                 onTapped: if (!root.transitionBusy && root.overviewOpen) root.overviewPrivate = headerTab.modelData.privateList
@@ -714,14 +713,8 @@ WRApplicationWindow {
                     onClosingChanged: if (closing) closeTabAnimation.start()
                     ParallelAnimation {
                         id: closeTabAnimation
-                        NumberAnimation {
-                            target: tabCard; property: "scale"; to: 0
-                            duration: root.reducedMotion ? 0 : 220; easing.type: Easing.InCubic
-                        }
-                        NumberAnimation {
-                            target: tabCard; property: "opacity"; to: 0
-                            duration: root.reducedMotion ? 0 : 220; easing.type: Easing.InCubic
-                        }
+                        WRMove { target: tabCard; property: "scale"; to: 0; leaving: true; reduceMotion: root.reducedMotion }
+                        WRMove { target: tabCard; property: "opacity"; to: 0; leaving: true; reduceMotion: root.reducedMotion }
                         onFinished: root.finishCloseTab(tabCard.tabId)
                     }
                     Rectangle {
@@ -792,8 +785,8 @@ WRApplicationWindow {
                 opacity: root.findOpen ? 1 : 0
                 visible: opacity > 0.01
                 z: 8
-                Behavior on opacity { NumberAnimation { duration: root.reducedMotion ? 0 : 180 } }
-                Behavior on y { NumberAnimation { duration: root.reducedMotion ? 0 : 200; easing.type: Easing.OutCubic } }
+                Behavior on opacity { WRFade { reduceMotion: root.reducedMotion } }
+                Behavior on y { WRMove { reduceMotion: root.reducedMotion } }
                 Rectangle { anchors.fill: parent; radius: 39; color: "#e63a3c42"; border.width: 1; border.color: "#44ffffff" }
                 WRTextField {
                     id: findInput
@@ -858,8 +851,8 @@ WRApplicationWindow {
                 opacity: root.downloadPillShown ? 1 : 0
                 visible: opacity > 0.01
                 z: 8
-                Behavior on opacity { NumberAnimation { duration: root.reducedMotion ? 0 : 220 } }
-                Behavior on y { NumberAnimation { duration: root.reducedMotion ? 0 : 220; easing.type: Easing.OutCubic } }
+                Behavior on opacity { WRFade { reduceMotion: root.reducedMotion } }
+                Behavior on y { WRMove { reduceMotion: root.reducedMotion } }
                 Accessible.role: Accessible.Button
                 Accessible.name: pillTitle.text + ", " + pillStatus.text
                 Rectangle {
@@ -874,7 +867,7 @@ WRApplicationWindow {
                         x: 0; y: 0; height: parent.height; radius: height / 2
                         width: Math.max(height, parent.width * downloadPill.fraction)
                         color: "#3a4fc3f7"
-                        Behavior on width { NumberAnimation { duration: root.reducedMotion ? 0 : 400 } }
+                        Behavior on width { WRMove { slow: true; reduceMotion: root.reducedMotion } }
                     }
                     Rectangle {
                         visible: downloadPill.active && downloadPill.fraction < 0
@@ -945,10 +938,7 @@ WRApplicationWindow {
                 property real reveal: root.downloadsPopupOpen ? 1 : 0
                 onRevealChanged: if (reveal === 0 && root.downloadPillState !== "active" && root.downloadPillState !== "") downloadPillFade.restart()
                 Behavior on reveal {
-                    NumberAnimation {
-                        duration: root.reducedMotion ? 0 : root.downloadsPopupOpen ? 240 : 180
-                        easing.type: root.downloadsPopupOpen ? Easing.OutCubic : Easing.InCubic
-                    }
+                    WRMove { leaving: !root.downloadsPopupOpen; reduceMotion: root.reducedMotion }
                 }
                 visible: reveal > 0
                 enabled: root.downloadsPopupOpen && reveal > 0.95
@@ -1225,10 +1215,7 @@ WRApplicationWindow {
                 property real reveal: root.menuOpen ? 1 : 0
                 onRevealChanged: if (reveal === 0) Qt.callLater(root.finishMenuClose)
                 Behavior on reveal {
-                    NumberAnimation {
-                        duration: root.reducedMotion ? 0 : root.menuOpen ? 260 : 200
-                        easing.type: root.menuOpen ? Easing.OutCubic : Easing.InCubic
-                    }
+                    WRMove { leaving: !root.menuOpen; reduceMotion: root.reducedMotion }
                 }
                 readonly property var pageEntries: [
                     {label: qsTr("New tab"), action: "New tab"},

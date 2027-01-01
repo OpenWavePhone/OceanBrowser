@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import OpenWave.Controls 1.0
 
 Switch {
     id: control
@@ -18,7 +19,7 @@ Switch {
             width: 50; height: 50; radius: height / 2
             color: "white"
             Behavior on x {
-                NumberAnimation { duration: control.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic }
+                WRMove { reduceMotion: control.reduceMotion }
             }
         }
     }

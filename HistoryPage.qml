@@ -174,8 +174,8 @@ Rectangle {
             historyPage.pendingBrowserAction = ""
             historyPage.browserAction(action)
         }
-        enter: Transition { NumberAnimation { property: "scale"; from: 0; to: 1; duration: historyPage.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
-        exit: Transition { NumberAnimation { property: "scale"; to: 0; duration: historyPage.reduceMotion ? 0 : 160; easing.type: Easing.InCubic } }
+        enter: Transition { WRMove { property: "scale"; from: 0; to: 1; reduceMotion: historyPage.reduceMotion } }
+        exit: Transition { WRMove { property: "scale"; to: 0; leaving: true; reduceMotion: historyPage.reduceMotion } }
         contentItem: Column {
             id: optionItems
             Repeater {
