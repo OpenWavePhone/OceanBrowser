@@ -7,12 +7,13 @@
   <title>Ocean Browser Overview</title>
   <style>
     html, body { width: 100%; height: 100%; margin: 0; background: #202226; }
-    body { position: relative; overflow: hidden; color: #f2f3f5; }
-    svg { position: absolute; top: 22%; left: 50%; transform: translateX(-50%);
-          width: min(40.5%, 290px); height: auto; }
-    h1 { position: absolute; top: 47%; left: 0; width: 100%; margin: 0; padding: 0 24px;
-         box-sizing: border-box; text-align: center; font: 200 30px/1.2
+    body { display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
+           padding: 22vh 24px 0; overflow: hidden; color: #f2f3f5; }
+    svg { flex: none; width: min(40.5vw, 290px, 40vh); height: auto; }
+    h1 { margin: min(16px, 4vh) 0 0; text-align: center; font: 200 30px/1.2
          "Source Sans Pro", sans-serif; }
+    /* Sideways with the keyboard open there is only room for the text */
+    @media (max-height: 120px) { body { justify-content: center; padding-top: 0; } svg { display: none; } h1 { margin: 0; } }
   </style>
 </head>
 <body>

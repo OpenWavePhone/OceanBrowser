@@ -1,6 +1,7 @@
 #include "../BrowserPreferences.h"
 #include <QtTest>
 #include <QTemporaryDir>
+#include <QQmlEngine>
 #include <QQuickView>
 #include <QQmlContext>
 #include <QQuickItem>
