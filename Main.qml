@@ -1099,7 +1099,7 @@ WRApplicationWindow {
                             kind: lockCap.secure ? "lock" : "unlock"
                             holeColor: "#bdbdbd"
                         }
-                        TapHandler { onTapped: addressInput.forceActiveFocus() }
+                        TapHandler { onTapped: { addressInput.forceActiveFocus(); addressInput.firstTap = false } }
                     }
                     WRTextField {
                         id: addressInput
@@ -1116,7 +1116,28 @@ WRApplicationWindow {
                         leftPadding: 0; rightPadding: 0
                         topPadding: 0; bottomPadding: 0
                         background: Item {}
-                        onActiveFocusChanged: { root.refreshAddress(); if (activeFocus) selectAll() }
+                        // The first tap selects the whole address, so that typing replaces it. When the finger
+                        // is lifted, Qt puts the cursor there and drops the selection, which is made again right
+                        // away. The next tap places the cursor as usual.
+                        property bool firstTap: false
+                        property bool keepSelected: false
+                        onActiveFocusChanged: {
+                            root.refreshAddress()
+                            firstTap = activeFocus
+                            keepSelected = false
+                            if (activeFocus) selectAll()
+                        }
+                        onReleased: {
+                            keepSelected = firstTap && selectedText === text
+                            firstTap = false
+                            Qt.callLater(() => { addressInput.keepSelected = false })
+                        }
+                        onSelectedTextChanged: {
+                            if (!keepSelected || selectedText !== "") return
+                            keepSelected = false
+                            selectAll()
+                        }
+                        onTextEdited: { firstTap = false; keepSelected = false }
                         onAccepted: root.navigate(text)
                     }
                     AddressLoadingBorder {
