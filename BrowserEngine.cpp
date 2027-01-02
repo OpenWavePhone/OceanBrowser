@@ -1,5 +1,6 @@
 #include "BrowserEngine.h"
 
+#include <QCoreApplication>
 #include <QMetaObject>
 #include <QPointer>
 #include <QUrl>
@@ -87,6 +88,8 @@ bool BrowserEngine::configure(QObject *view)
     if (!g_object_get_data(G_OBJECT(native), CreateKey)) {
         g_signal_connect_data(native, "create", G_CALLBACK(onCreate), new CreateContext{this, view}, releaseCreate, GConnectFlags(0));
         g_object_set_data(G_OBJECT(native), CreateKey, GINT_TO_POINTER(1));
+        // Ending takes a moment, above all if the browser slept. Nobody wants to hear a page during that time.
+        connect(qApp, &QCoreApplication::aboutToQuit, view, [native] { webkit_web_view_set_is_muted(native, TRUE); });
     }
     return true;
 }
