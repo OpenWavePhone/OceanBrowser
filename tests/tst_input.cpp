@@ -8,6 +8,7 @@
 #include <QJsonDocument>
 #include <QWheelEvent>
 #include <QFile>
+#include <QStyleHints>
 
 class InputTests : public QObject {
     Q_OBJECT
@@ -97,6 +98,32 @@ Window {
         QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, {90,30});
         QTRY_COMPARE(evaluate("window.clicks").toInt(), 1);
         QCOMPARE(evaluate("scrollY").toInt(), 0);
+    }
+    void restingFingerOpensMenu() {
+        const int clicks = evaluate("window.clicks").toInt();
+        QVERIFY(evaluate("window.menus=[];document.addEventListener('contextmenu',e=>{window.menus.push([e.target.id,e.button]);"
+                         "e.preventDefault()},{once:true});true").toBool());
+        const int hold = QGuiApplication::styleHints()->mousePressAndHoldInterval();
+        QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, {90,30});
+        QTest::qWait(hold / 2);
+        QCOMPARE(evaluate("window.menus.length").toInt(), 0);
+        QTest::mouseMove(window, {93,32});
+        QTRY_COMPARE_WITH_TIMEOUT(evaluate("JSON.stringify(window.menus)").toString(), QString("[[\"tap\",2]]"), hold * 3);
+        // The page hears nothing more of this finger.
+        QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, {93,32});
+        QTest::qWait(300);
+        QCOMPARE(evaluate("window.clicks").toInt(), clicks);
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, {90,30});
+        QTRY_COMPARE(evaluate("window.clicks").toInt(), clicks + 1);
+    }
+    void movingFingerOpensNoMenu() {
+        QVERIFY(evaluate("window.menus=[];document.addEventListener('contextmenu',()=>window.menus.push(1));true").toBool());
+        QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, {430,650});
+        QTest::qWait(100);
+        QTest::mouseMove(window, {430,600});
+        QTest::qWait(QGuiApplication::styleHints()->mousePressAndHoldInterval() + 300);
+        QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, {430,600});
+        QCOMPARE(evaluate("window.menus.length").toInt(), 0);
     }
     void nestedElementScrolls() {
         drag({160,365}, {160,240});

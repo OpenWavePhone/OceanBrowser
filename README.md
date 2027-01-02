@@ -85,6 +85,11 @@ points are forwarded with their individual press/move/release states, and a
 lost grab, hidden tab, or canceled touch ends the gesture without leaving it
 active. No JavaScript scrolling or overlay blocks web content.
 
+A finger that rests on the page for 0.8 seconds does what a secondary button does:
+the page may show a menu of its own, and otherwise Ocean opens one for the link, the
+picture or the page. The rest of that touch doesn't reach the page, so the link isn't
+followed when the finger is lifted.
+
 A remote client must transmit a button-held drag or a scroll event. RealVNC's
 mobile mouse interaction mode sends one-finger swipes as buttonless cursor
 movement; those are indistinguishable from desktop mouse hover. Its mouse mode

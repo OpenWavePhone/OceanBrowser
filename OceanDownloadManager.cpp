@@ -304,10 +304,12 @@ void OceanDownloadManager::attachView(QObject *object,bool privateTab) {
     auto *context=new Context{this,object,WEBKIT_WEB_VIEW(g_object_ref(view)),session};
     m_views.insert(object,context);
     connect(object,&QObject::destroyed,this,[this,object]{releaseView(object);});
-    auto menu=[](WebKitWebView *,WebKitContextMenu *,WebKitHitTestResult *hit,gpointer data)->gboolean {
+    auto menu=[](WebKitWebView *,WebKitContextMenu *contextMenu,WebKitHitTestResult *hit,gpointer data)->gboolean {
         auto *c=static_cast<Context *>(data); c->owner->m_activeView=c->object;
+        int x=0,y=0;
+        webkit_context_menu_get_position(contextMenu,&x,&y);
         emit c->owner->contextMenuRequested(QString::fromUtf8(webkit_hit_test_result_get_image_uri(hit)),
-                                           QString::fromUtf8(webkit_hit_test_result_get_link_uri(hit)));
+                                           QString::fromUtf8(webkit_hit_test_result_get_link_uri(hit)),QPointF(x,y));
         return TRUE;
     };
     g_signal_connect(view,"context-menu",G_CALLBACK(+menu),context);

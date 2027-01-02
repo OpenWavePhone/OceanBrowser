@@ -1,8 +1,12 @@
 #include "WebInput.h"
+#include <QGuiApplication>
+#include <QHash>
+#include <QLineF>
 #include <QMouseEvent>
 #include <QQuickItem>
+#include <QStyleHints>
+#include <QTimer>
 #include <QTouchEvent>
-#include <QHash>
 #include <optional>
 #undef signals
 #include <wpe/webkit.h>
@@ -25,6 +29,8 @@ public:
         : QObject(item), m_item(item), m_view(WPE_VIEW(g_object_ref(view)))
     {
         item->installEventFilter(this);
+        m_rest.setSingleShot(true);
+        connect(&m_rest, &QTimer::timeout, this, &ViewInput::openMenu);
         connect(item, &QQuickItem::visibleChanged, this, [this] {
             if (!m_item->isVisible()) cancel();
         });
@@ -43,6 +49,11 @@ protected:
         case QEvent::TouchEnd:
         case QEvent::TouchCancel: {
             auto *touch = static_cast<QTouchEvent *>(event);
+            if (event->type() == QEvent::TouchBegin) m_menuOpened = false;
+            if (m_menuOpened) {
+                event->accept();
+                return true;
+            }
             if (m_mouseDown) cancel();
             if (event->type() == QEvent::TouchCancel) {
                 cancel();
@@ -75,6 +86,7 @@ protected:
                 return true;
             }
             m_mouseDown = true;
+            m_menuOpened = false;
             m_item->forceActiveFocus();
             dispatch(WPE_EVENT_TOUCH_DOWN, mouseSequence, mouse->position(), mouse->timestamp(),
                      modifiers(mouse->modifiers()));
@@ -84,6 +96,10 @@ protected:
         case QEvent::MouseMove:
         case QEvent::MouseButtonRelease: {
             auto *mouse = static_cast<QMouseEvent *>(event);
+            if (m_menuOpened && (mouse->buttons() | mouse->button()) & Qt::LeftButton) {
+                event->accept();
+                return true;
+            }
             if (!m_mouseDown) {
                 if (!m_points.isEmpty() && (mouse->buttons() & Qt::LeftButton
                     || mouse->button() == Qt::LeftButton)) {
@@ -151,8 +167,43 @@ private:
         if (type == WPE_EVENT_TOUCH_DOWN || type == WPE_EVENT_TOUCH_MOVE)
             m_points.insert(id, position);
         else m_points.remove(id);
+        if (type == WPE_EVENT_TOUCH_DOWN && m_points.size() == 1) {
+            m_restPosition = position;
+            m_restTime = timestamp;
+            m_rest.start(QGuiApplication::styleHints()->mousePressAndHoldInterval());
+        } else if (type != WPE_EVENT_TOUCH_MOVE || QLineF(m_restPosition, position).length() > reach()) {
+            m_rest.stop();
+        }
         auto *event = wpe_event_touch_new(type, m_view, source, timestamp, keys,
                                         id, position.x(), position.y());
+        wpe_view_event(m_view, event);
+        wpe_event_unref(event);
+    }
+    // How far a finger may slip and still count as resting
+    qreal reach() const
+    {
+        return qMax<qreal>(QGuiApplication::styleHints()->startDragDistance(), qMin(m_item->width(), m_item->height()) / 50);
+    }
+    // A finger that rests does what the right button of a mouse does: the page may show a menu of its own, and if it doesn't, the
+    // application gets the "context-menu" signal. The touch is over for the page, or it would follow the link as well.
+    void openMenu()
+    {
+        const QPointF place = m_restPosition;
+        const auto time = m_restTime + m_rest.interval();
+        cancel();
+        m_menuOpened = true;
+        const WPEEventType types[] = {WPE_EVENT_POINTER_DOWN, WPE_EVENT_POINTER_UP};
+        for (const WPEEventType type : types) {
+            const bool down = type == WPE_EVENT_POINTER_DOWN;
+            send(wpe_event_pointer_button_new(type, m_view, WPE_INPUT_SOURCE_MOUSE, time,
+                static_cast<WPEModifiers>(down ? WPE_MODIFIER_POINTER_BUTTON3 : 0), WPE_BUTTON_SECONDARY, place.x(), place.y(), down));
+        }
+        // No pointer stays on the link.
+        send(wpe_event_pointer_move_new(WPE_EVENT_POINTER_LEAVE, m_view, WPE_INPUT_SOURCE_MOUSE, time,
+            static_cast<WPEModifiers>(0), place.x(), place.y(), 0, 0));
+    }
+    void send(WPEEvent *event)
+    {
         wpe_view_event(m_view, event);
         wpe_event_unref(event);
     }
@@ -168,6 +219,11 @@ private:
     WPEView *m_view;
     bool m_mouseDown = false;
     QHash<int, QPointF> m_points;
+    // Since when and where a single finger rests, and whether the menu was opened by it. Then the page gets nothing until the next touch.
+    QTimer m_rest;
+    QPointF m_restPosition;
+    ulong m_restTime = 0;
+    bool m_menuOpened = false;
     std::optional<QPointF> m_mousePosition;
 };
 }

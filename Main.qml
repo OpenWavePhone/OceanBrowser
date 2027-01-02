@@ -267,19 +267,20 @@ WRApplicationWindow {
         pageMode = "web"
         saveTabs()
     }
-    function openInNewTab(sourceView, address) {
+    function openInNewTab(sourceView, address, privateTab) {
         const source = tabs.find(tab => tab.view === sourceView)
         if (!source) return
+        if (privateTab === undefined) privateTab = source.privateTab
         menuOpen = false
         downloadsPopupOpen = false
         if (findOpen) closeFind()
         if (transitionBusy || overviewOpen) {
-            activateTab(appendTab(source.privateTab, address))
+            activateTab(appendTab(privateTab, address))
             if (overviewOpen) returnToPage(activeTab)
             return
         }
         pendingUrl = address
-        captureThen(source.privateTab ? "private" : "new")
+        captureThen(privateTab ? "private" : "new")
     }
     function captureThen(action, index) {
         if (transitionBusy) return
@@ -408,6 +409,13 @@ WRApplicationWindow {
         downloadNotice = text
         downloadNoticeTimer.restart()
     }
+    function copyText(text, notice) {
+        clipboard.text = text
+        clipboard.selectAll()
+        clipboard.copy()
+        clipboard.clear()
+        showNotice(notice)
+    }
     function openFind() {
         if (!webView || pageMode !== "web" || nativePageActive || errorVisible) return
         menuOpen = false
@@ -448,7 +456,7 @@ WRApplicationWindow {
         }
     }
     function goBack() {
-        if (transitionBusy) return
+        if (transitionBusy || resourceMenu.back()) return
         if (settingsOpen) { settingsOpen = false; return }
         if (menuOpen) { menuOpen = false; return }
         if (downloadsPopupOpen) { downloadsPopupOpen = false; return }
@@ -1411,8 +1419,10 @@ WRApplicationWindow {
             root.downloadPillState = "failed"
             downloadPillFade.restart()
         }
-        function onContextMenuRequested(imageUrl, linkUrl) {
-            root.contextImage = imageUrl; root.contextLink = linkUrl; resourceMenu.open()
+        function onContextMenuRequested(imageUrl, linkUrl, position) {
+            if (!root.webView || !root.webView.visible) return
+            root.contextImage = imageUrl; root.contextLink = linkUrl
+            resourceMenu.openAt(root.webView.mapToItem(resourcePlace.parent, position.x, position.y))
         }
     }
     Timer { id: downloadNoticeTimer; interval: 4500; onTriggered: root.downloadNotice = "" }
@@ -1424,29 +1434,65 @@ WRApplicationWindow {
         radius: 12; color: "#df414d58"; visible: root.downloadNotice.length > 0; z: 100
         Text { id: noticeText; anchors.centerIn: parent; text: root.downloadNotice; color: "white"; font.family: Fonts.family; font.pixelSize: 24 * root.contentScale }
     }
-    Popup {
+    // The line of the page that was touched stays bright, and the menu hangs on it.
+    Item {
+        id: resourcePlace
+        height: 64
+        scale: root.contentScale
+        transformOrigin: Item.TopLeft
+    }
+    WRDropdown {
         id: resourceMenu
-        anchors.centerIn: parent
-        width: Math.min(root.width - 40, 335 * root.contentScale)
-        padding: 16 * root.contentScale; modal: true; dim: false; closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-        background: Rectangle { color: "#dfb7b7b7"; radius: 32 * root.contentScale }
-        contentItem: Column {
-            Repeater {
-                model: (root.contextImage.length ? [qsTr("Save Image"), qsTr("Save Image As…")] : [])
-                    .concat(root.contextLink.length ? [qsTr("Save Link As…")] : []).concat([qsTr("Save As…")])
-                delegate: Item {
-                    required property string modelData
-                    width: resourceMenu.availableWidth; height: 60 * root.contentScale
-                    Text { anchors.centerIn: parent; text: parent.modelData; color: "white"; font.family: Fonts.family; font.pixelSize: 32 * root.contentScale }
-                    TapHandler { onTapped: {
-                        resourceMenu.close()
-                        if (modelData === qsTr("Save Image")) Downloads.saveResource(root.contextImage, true, false)
-                        else if (modelData === qsTr("Save Image As…")) Downloads.saveResource(root.contextImage, true, true)
-                        else if (modelData === qsTr("Save Link As…")) Downloads.saveResource(root.contextLink, false, true)
-                        else Downloads.savePageAs()
-                    } }
+        objectName: "resourceMenu"
+        trigger: resourcePlace
+
+        readonly property bool opensPages: /^(https?|about):/i.test(root.contextLink)
+
+        function openAt(point) {
+            const area = root.webView.mapToItem(resourcePlace.parent, 0, 0, root.webView.width, root.webView.height)
+            const edge = 20 * root.contentScale
+            const width = Math.min(560 * root.contentScale, area.width - 2 * edge), height = resourcePlace.height * root.contentScale
+            resourcePlace.width = width / root.contentScale
+            resourcePlace.x = Math.max(area.left + edge, Math.min(point.x - width / 2, area.right - width - edge))
+            resourcePlace.y = Math.max(area.top, Math.min(point.y - height / 2, area.bottom - height))
+            open()
+        }
+        // Once the phone was turned, something else is at this place.
+        onWidthChanged: if (visible) close()
+
+        rows: {
+            const list = []
+            if (root.contextLink.length) {
+                // Where the link goes
+                list.push({key: "address", text: root.contextLink, enabled: false}, "-")
+                if (opensPages) {
+                    list.push({key: "newTab", text: qsTr("Open in New Tab")})
+                    if (!root.activePrivate)
+                        list.push({key: "privateTab", text: qsTr("Open in Private Tab")})
                 }
+                list.push({key: "copyLink", text: qsTr("Copy Link")})
+                if (opensPages)
+                    list.push({key: "saveLink", text: qsTr("Save Link As…")})
             }
+            if (root.contextImage.length) {
+                if (list.length)
+                    list.push("-")
+                list.push({key: "saveImage", text: qsTr("Save Image")}, {key: "saveImageAs", text: qsTr("Save Image As…")})
+            }
+            return list.length ? list : [{key: "reload", text: qsTr("Reload")}, {key: "copyPage", text: qsTr("Copy Page Link")},
+                {key: "savePage", text: qsTr("Save Page As…")}]
+        }
+        onPicked: key => {
+            if (key === "newTab") root.openInNewTab(root.webView, root.contextLink, root.activePrivate)
+            else if (key === "privateTab") root.openInNewTab(root.webView, root.contextLink, true)
+            else if (key === "copyLink") root.copyText(root.contextLink, qsTr("Link copied"))
+            else if (key === "copyPage") root.copyText(String(root.webView.url), qsTr("Link copied"))
+            else if (key === "saveLink") Downloads.saveResource(root.contextLink, false, true)
+            else if (key === "saveImage") Downloads.saveResource(root.contextImage, true, false)
+            else if (key === "saveImageAs") Downloads.saveResource(root.contextImage, true, true)
+            else if (key === "savePage") Downloads.savePageAs()
+            else if (key === "reload") root.menuAction("reload")
         }
     }
+    TextEdit { id: clipboard; visible: false; textFormat: TextEdit.PlainText }
 }

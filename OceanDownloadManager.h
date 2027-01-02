@@ -1,6 +1,7 @@
 #pragma once
 #include <QAbstractListModel>
 #include <QList>
+#include <QPointF>
 #include <QPointer>
 #include <QThread>
 #include <QThreadPool>
@@ -51,7 +52,7 @@ signals:
     void completed(const QString &filename);
     void failed(const QString &filename, const QString &message);
     void summaryChanged();
-    void contextMenuRequested(const QString &imageUrl, const QString &linkUrl);
+    void contextMenuRequested(const QString &imageUrl, const QString &linkUrl, const QPointF &position);
 private:
     friend class DownloadStore;
     struct Entry;
