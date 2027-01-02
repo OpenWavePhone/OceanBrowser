@@ -39,6 +39,8 @@ void configureEngine()
     const QString cache = qEnvironmentVariable("XDG_CACHE_HOME");
     if (!cache.isEmpty() && QDir().mkpath(cache + QStringLiteral("/gstreamer-1.0")))
         qputenv("GST_REGISTRY_1_0", (cache + QStringLiteral("/gstreamer-1.0/registry.bin")).toUtf8());
+    // Applications can't look at the sound cards, so the engine would tell pages that there is no output.
+    qputenv("WEBKIT_GST_MAX_NUMBER_OF_AUDIO_OUTPUT_CHANNELS", "2");
     qputenv("GIO_EXTRA_MODULES", (root + QStringLiteral("/plugins/gio/modules")).toUtf8());
     if (QFileInfo::exists(root + QStringLiteral("/share/data/icu")))
         qputenv("ICU_DATA", (root + QStringLiteral("/share/data/icu")).toUtf8());
