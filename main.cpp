@@ -33,7 +33,7 @@ int main(int argc, char *argv[])
     QGuiApplication::setFont(browserFont);
     QCoreApplication::setApplicationName(QStringLiteral("Ocean Browser"));
     QCoreApplication::setOrganizationName(QStringLiteral("OpenWave"));
-    QGuiApplication::setDesktopFileName(QStringLiteral("ocean-browser"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("com.openwave.ocean"));
     QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/qt/qml/OceanBrowser/assets/Icon.svg")));
     ApplicationChannel lifecycle(OpenWaveApplications::instanceAddress(QCoreApplication::applicationPid()),
         [&app](const QJsonObject &message) {

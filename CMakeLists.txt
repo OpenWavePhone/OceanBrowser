@@ -55,16 +55,10 @@ else()
     target_compile_definitions(appOceanBrowser PRIVATE
         OCEAN_BROWSER_SOURCE_ABOUT_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/about\")
     target_compile_definitions(appOceanBrowser PRIVATE
-        OCEAN_BROWSER_DESKTOP_FILE=\"${CMAKE_CURRENT_SOURCE_DIR}/ocean-browser.desktop\")
+        OCEAN_BROWSER_DESKTOP_FILE=\"${CMAKE_CURRENT_BINARY_DIR}/com.openwave.ocean.desktop\")
 endif()
 install(DIRECTORY about/ DESTINATION /System/Applications/com.openwave.ocean/resources/about
     FILES_MATCHING PATTERN "*.html")
-
-if(EXISTS "${CMAKE_SYSROOT}/usr/lib64/qt6/qml/org/wpewebkit/qtwpe/libqtwpe.so")
-    install(FILES ocean-browser.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-    install(FILES assets/Icon.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/pixmaps
-        RENAME ocean-browser.svg)
-endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/OpenWaveBundle.cmake")
 openwave_install_bundle(appOceanBrowser com.openwave.ocean SYSTEM)
